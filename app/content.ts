@@ -130,6 +130,6 @@ export const faqs = [
 ];
 
 export const contact = {
-  email: process.env.NEXT_PUBLIC_QBIT_EMAIL?.trim() || "",
+  email: process.env.NEXT_PUBLIC_QBIT_EMAIL?.trim() || "qbitdigitalsinfo@gmail.com",
   whatsapp: process.env.NEXT_PUBLIC_QBIT_WHATSAPP?.replace(/\D/g, "") || "",
 };

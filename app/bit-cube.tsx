@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
 import { createCubeRenderer } from "./cube-renderer";
 
-export default function BitCube({ paused }: { paused: boolean }) {
+export default function BitCube() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const setPaused = useRef<(value: boolean) => void>(null);
 
   useEffect(() => {
     const surface = canvas.current!;
@@ -11,7 +10,6 @@ export default function BitCube({ paused }: { paused: boolean }) {
     if (!context) return;
     const draw = createCubeRenderer(context);
 
-    let stopped = true;
     let visible = false;
     let frame = 0;
     let previous = 0;
@@ -41,7 +39,7 @@ export default function BitCube({ paused }: { paused: boolean }) {
     function sync() {
       cancelAnimationFrame(frame);
       previous = 0;
-      if (!stopped && visible && !document.hidden) {
+      if (visible && !document.hidden) {
         frame = requestAnimationFrame(animate);
       }
     }
@@ -57,7 +55,7 @@ export default function BitCube({ paused }: { paused: boolean }) {
     }
 
     function down(event: PointerEvent) {
-      if (stopped || !event.isPrimary || event.button !== 0) return;
+      if (!event.isPrimary || event.button !== 0) return;
       surface.setPointerCapture(event.pointerId);
       drag = { id: event.pointerId, start: event.clientX, angle: turn };
       rotation = turn;
@@ -66,7 +64,7 @@ export default function BitCube({ paused }: { paused: boolean }) {
     }
 
     function move(event: PointerEvent) {
-      if (stopped || !event.isPrimary) return;
+      if (!event.isPrimary) return;
       if (drag && drag.id === event.pointerId) {
         const distance = (event.clientX - drag.start) / surface.clientWidth;
         rotation = drag.angle + distance * 5;
@@ -89,11 +87,6 @@ export default function BitCube({ paused }: { paused: boolean }) {
       visible = entry.isIntersecting;
       sync();
     });
-    setPaused.current = (value) => {
-      stopped = value;
-      if (stopped) release();
-      sync();
-    };
     resize.observe(surface);
     observer.observe(surface);
     document.addEventListener("visibilitychange", sync);
@@ -113,8 +106,6 @@ export default function BitCube({ paused }: { paused: boolean }) {
       surface.removeEventListener("pointerleave", release);
     };
   }, []);
-
-  useEffect(() => setPaused.current?.(paused), [paused]);
 
   return (
     <div className="art" aria-hidden="true">

@@ -9,8 +9,6 @@ import {
   MessageCircle,
   Mouse,
   LayoutGrid,
-  Pause,
-  Play,
   Globe2,
   CodeXml,
   Palette,
@@ -168,20 +166,8 @@ function Header({ start }: { start: () => void }) {
 }
 
 function Hero({ start }: { start: () => void }) {
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setPaused(media.matches);
-    change();
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
-  }, []);
   return (
-    <section
-      id="home"
-      className={paused ? "hero paused" : "hero"}
-      aria-labelledby="intro-heading"
-    >
+    <section id="home" className="hero" aria-labelledby="intro-heading">
       <div className="stage wrap">
         <div className="intro">
           <Label>Creative digital agency</Label>
@@ -204,25 +190,11 @@ function Hero({ start }: { start: () => void }) {
             </a>
           </div>
         </div>
-        <BitCube paused={paused} />
-        <div className="hero-foot">
-          <a href="#services" className="scroll">
-            <Mouse size={20} strokeWidth={1.5} />
-            Scroll to explore
-          </a>
-          <button
-            className="motion"
-            aria-label={paused ? "Play motion" : "Pause motion"}
-            title={paused ? "Play motion" : "Pause motion"}
-            onClick={() => setPaused(!paused)}
-          >
-            {paused ? (
-              <Play size={15} fill="currentColor" />
-            ) : (
-              <Pause size={14} fill="currentColor" />
-            )}
-          </button>
-        </div>
+        <BitCube />
+        <a href="#services" className="scroll">
+          <Mouse size={20} strokeWidth={1.5} />
+          Scroll to explore
+        </a>
       </div>
       <div className="ticker" aria-label="Disciplines">
         <div className="track">

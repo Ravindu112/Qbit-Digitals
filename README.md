@@ -33,19 +33,23 @@ Open [http://localhost:3000](http://localhost:3000). Save a file to see changes.
 | --- | --- |
 | `app/page.tsx` | Homepage, navigation, headline, motion, studio and footer |
 | `app/content.ts` | Services, portfolio concepts, FAQ and contact configuration |
-| `app/brief.tsx` | Project brief form and sharing actions |
+| `app/brief.tsx` | Project brief form and email submission |
 | `app/globals.css` | Colours, typography, layout, responsive breakpoints and animation |
 | `app/layout.tsx` | Page title, description and fonts |
 | `public/images/` | Local artwork and logo |
 
+The two portfolio entries are labelled studio concepts. Replace them with confirmed client work as it becomes available.
+
 ## Configure the business contact
 
-The brief builder runs on the visitor’s device. It creates a text brief for review, copying, downloading or sharing with a compatible device. It does not submit to a server or store leads. To add a direct contact option, copy `.env.example` to `.env.local`, fill in either public value and restart development or rebuild the site.
+Visitors fill in the project form and click **Send** once. [FormSubmit](https://formsubmit.co/documentation) emails **qbitdigitalsinfo@gmail.com** a table with the visitor’s name, email address, selected services and full message. The subject is **New project enquiry for Qbit Digitals**. Reply goes to the visitor’s email address. The site can stay on static hosting.
 
-- `NEXT_PUBLIC_QBIT_EMAIL` opens the visitor’s email app with a draft.
-- `NEXT_PUBLIC_QBIT_WHATSAPP` opens a WhatsApp draft. Use digits only with the country code, such as 94 followed by the Sri Lankan number without its leading zero.
+Before launch, submit a test brief from the deployed site. Open the activation email in the receiving inbox and confirm the form. Check Spam if needed. Verify that the full test enquiry arrives and that Reply addresses the visitor. [FormSubmit’s FAQ](https://formsubmit.co/help) explains activation and its 30-day submission retention period.
 
-Visitors choose when to send the draft. Both settings are public. Keep credentials and secrets out of these fields. The two portfolio entries are labelled studio concepts. Replace them with confirmed client work as it becomes available.
+To change the public contact settings, copy `.env.example` to `.env.local` and restart development or rebuild the site. Keep credentials out of these fields.
+
+- `NEXT_PUBLIC_QBIT_EMAIL` overrides the form destination and the contact link. Confirm the form again in the new inbox.
+- `NEXT_PUBLIC_QBIT_WHATSAPP` adds an optional WhatsApp link in the contact section. Use digits only with the country code, such as 94 followed by the Sri Lankan number without its leading zero.
 
 ## Build and deploy
 

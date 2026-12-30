@@ -1,13 +1,18 @@
-import {
-  Check,
-  Copy,
-  Download,
-  Share2,
-  Mail,
-  MessageCircle,
-} from "lucide-react";
+import { Check, Send } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import { services, contact } from "./content";
+
+function submissionError(status: number, message: unknown) {
+  if (status === 429) return "Too many requests. Please try again in a few minutes.";
+  if (status >= 500) return "The email service is temporarily unavailable.";
+  if (typeof message === "string" && /web server|HTML files/i.test(message)) {
+    return "FormSubmit couldn’t verify the page address. Please open the website over HTTP or HTTPS.";
+  }
+  if (typeof message === "string" && message.trim()) {
+    return "FormSubmit declined the message. " + message.trim().slice(0, 250);
+  }
+  return `The email service returned an unexpected response (HTTP ${status}).`;
+}
 
 export default function Brief({ initialService }: { initialService?: number }) {
   const [picked, setPicked] = useState<number[]>(
@@ -16,15 +21,13 @@ export default function Brief({ initialService }: { initialService?: number }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [details, setDetails] = useState("");
-  const [ready, setReady] = useState(false);
-  const [feedback, setFeedback] = useState("");
-  const [shareable, setShareable] = useState(false);
+  const [step, setStep] = useState<"edit" | "sending" | "sent" | "pending">("edit");
+  const [error, setError] = useState("");
+  const sending = step === "sending";
+  const sent = step === "sent";
+  const pending = step === "pending";
   const heading = useRef<HTMLHeadingElement>(null);
-  const output = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    setShareable(typeof navigator.share === "function");
-  }, []);
   useEffect(() => {
     const title = heading.current;
     const dialog = title?.closest("dialog");
@@ -32,28 +35,54 @@ export default function Brief({ initialService }: { initialService?: number }) {
       dialog.scrollTop = 0;
       title?.focus({ preventScroll: true });
     }
-  }, [ready]);
-  const brief = [
-    "Project enquiry for Qbit Digitals",
-    "",
-    "Name: " + name.trim(),
-    "Email: " + email.trim(),
-    "Services: " +
-      (picked.length
-        ? picked.map((i) => services[i].name).join(", ")
-        : "Open to suggestions"),
-    "",
-    details.trim(),
-  ].join("\n");
-  const encoded = encodeURIComponent(brief);
-  const copy = async () => {
+  }, [sent, pending]);
+
+  const send = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (step !== "edit" || !name.trim() || !details.trim()) return;
+    setError("");
+    setStep("sending");
+    const selectedServices = picked.length
+      ? picked.map((i) => services[i].name).join(", ")
+      : "Open to suggestions";
     try {
-      await navigator.clipboard.writeText(brief);
-      setFeedback("Brief copied. Paste it into your message to Qbit Digitals.");
-    } catch {
-      output.current?.focus();
-      output.current?.select();
-      setFeedback("Select Copy on your device to copy the highlighted text.");
+      const response = await fetch(`https://formsubmit.co/ajax/${contact.email}`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new URLSearchParams({
+          _url: window.location.origin + window.location.pathname,
+          _subject: "New project enquiry for Qbit Digitals",
+          _template: "table",
+          name: name.trim(),
+          email: email.trim(),
+          services: selectedServices,
+          message: details.trim(),
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const result = await response.json().catch(() => null);
+      if (response.ok && (result?.success === true || result?.success === "true")) {
+        setStep("sent");
+        return;
+      }
+      const message = result?.message;
+      if (
+        response.ok &&
+        typeof message === "string" &&
+        /needs? activation|activate (?:this |the |your )?form|activation (?:email|link)/i.test(message)
+      ) {
+        setStep("pending");
+        return;
+      }
+      setError(submissionError(response.status, message));
+      setStep("edit");
+    } catch (cause) {
+      setStep("edit");
+      setError(
+        cause instanceof Error && cause.name === "TimeoutError"
+          ? "The email service took too long to respond. Delivery is unconfirmed."
+          : "We couldn’t reach the email service. Check your connection and try again.",
+      );
     }
   };
 
@@ -64,110 +93,19 @@ export default function Brief({ initialService }: { initialService?: number }) {
         Qbit Digitals
       </div>
       <h2 id="modal-title" ref={heading} tabIndex={-1}>
-        {ready ? "Your project brief" : "Start a project"}
+        {sent ? "Message sent" : pending ? "Delivery pending" : "Start a project"}
         <span>.</span>
       </h2>
-      {ready ? (
-        <div className="review">
-          <p>
-            Review your brief, then share it with Qbit Digitals. Nothing has
-            been sent yet.
-          </p>
-          <textarea
-            aria-label="Project brief"
-            ref={output}
-            readOnly
-            value={brief}
-            rows={8}
-          />
-          <div className="actions">
-            {contact.email && (
-              <a
-                className="primary"
-                href={
-                  "mailto:" +
-                  contact.email +
-                  "?subject=Project%20enquiry&body=" +
-                  encoded
-                }
-              >
-                <Mail size={18} />
-                Open email
-              </a>
-            )}
-            {contact.whatsapp && (
-              <a
-                className="primary"
-                target="_blank"
-                rel="noreferrer"
-                href={"https://wa.me/" + contact.whatsapp + "?text=" + encoded}
-              >
-                <MessageCircle size={18} />
-                WhatsApp
-              </a>
-            )}
-            {!contact.email && !contact.whatsapp && shareable && (
-              <button
-                className="primary"
-                onClick={async () => {
-                  try {
-                    await navigator.share({
-                      title: "Project brief",
-                      text: brief,
-                    });
-                  } catch (e) {
-                    if ((e as Error).name !== "AbortError")
-                      setFeedback(
-                        "Sharing is unavailable here. Copy or download your brief instead.",
-                      );
-                  }
-                }}
-              >
-                <Share2 size={17} />
-                Share
-              </button>
-            )}
-            <button
-              className={
-                contact.whatsapp || contact.email || shareable
-                  ? "secondary"
-                  : "primary"
-              }
-              onClick={copy}
-            >
-              <Copy size={17} />
-              Copy brief
-            </button>
-            <a
-              download="Qbit-project-brief.txt"
-              className="secondary"
-              href={"data:text/plain;charset=utf-8," + encoded}
-            >
-              <Download size={17} />
-              Download
-            </a>
-          </div>
-          <p className="feedback" aria-live="polite">
-            {feedback}
-          </p>
-          <button
-            className="text-link"
-            onClick={() => {
-              setReady(false);
-              setFeedback("");
-            }}
-          >
-            Edit details
-          </button>
-        </div>
+      {sent ? (
+        <p>Thanks for getting in touch. We’ll reply to {email.trim()}.</p>
+      ) : pending ? (
+        <p>
+          FormSubmit is holding your message until Qbit Digitals confirms the
+          activation email sent to {contact.email}. You don’t need to send it again.
+        </p>
       ) : (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (details.trim() && name.trim()) setReady(true);
-          }}
-        >
-          <fieldset>
+        <form onSubmit={send} aria-busy={sending}>
+          <fieldset disabled={sending}>
             <legend>
               What do you need? <small>Select any that apply</small>
             </legend>
@@ -196,6 +134,7 @@ export default function Brief({ initialService }: { initialService?: number }) {
               Your name
               <input
                 autoComplete="name"
+                readOnly={sending}
                 required
                 maxLength={80}
                 value={name}
@@ -212,6 +151,7 @@ export default function Brief({ initialService }: { initialService?: number }) {
               Email address
               <input
                 autoComplete="email"
+                readOnly={sending}
                 type="email"
                 required
                 maxLength={140}
@@ -225,6 +165,7 @@ export default function Brief({ initialService }: { initialService?: number }) {
             Tell us about your project
             <textarea
               rows={4}
+              readOnly={sending}
               maxLength={1200}
               value={details}
               required
@@ -239,11 +180,18 @@ export default function Brief({ initialService }: { initialService?: number }) {
               }}
             />
           </label>
-          <button type="submit" className="primary">
-            Review brief
+          {error && (
+            <p role="alert">
+              {error} You can also email us at{" "}
+              <a href={"mailto:" + contact.email}>{contact.email}</a>.
+            </p>
+          )}
+          <button type="submit" className="primary" disabled={sending}>
+            <Send size={17} />
+            {sending ? "Sending…" : error ? "Try again" : "Send"}
           </button>
           <p className="privacy">
-            Your details stay on this device until you share the brief.
+            FormSubmit forwards your message to {contact.email}.
           </p>
         </form>
       )}

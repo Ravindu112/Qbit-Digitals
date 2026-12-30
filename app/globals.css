@@ -176,15 +176,13 @@ nav,
 .secondary,
 .actions,
 .scroll,
-.motion,
 .eyebrow,
 .local,
 .tags,
 .choose,
 .choose button,
 .project-control,
-.close,
-.hero-foot {
+.close {
   display: flex;
   align-items: center;
 }
@@ -396,10 +394,6 @@ h1 span,
 .art canvas:active {
   cursor: grabbing;
 }
-.paused canvas {
-  cursor: default;
-  touch-action: auto;
-}
 .field {
   position: absolute;
   inset: -17% -18%;
@@ -416,15 +410,11 @@ h1 span,
   background-size: 25px 25px;
   mask-image: radial-gradient(ellipse 47% 47%, #000 20%, transparent 98%);
 }
-.hero-foot {
+.scroll {
   position: absolute;
   z-index: 3;
   bottom: 28px;
   left: 0;
-  right: 0;
-  justify-content: space-between;
-}
-.scroll {
   gap: 10px;
   color: #a1a1b4;
   font-size: 0.875rem;
@@ -437,7 +427,6 @@ h1 span,
 .scroll svg {
   color: #c8c3dd;
 }
-.motion,
 .close,
 .project-control {
   border-radius: 50%;
@@ -449,11 +438,6 @@ h1 span,
     border-color 0.25s,
     background-color 0.25s;
 }
-.motion {
-  width: 39px;
-  height: 39px;
-}
-.motion:hover,
 .close:hover,
 .project:hover .project-control {
   border-color: #996aff;
@@ -493,10 +477,6 @@ h1 span,
 }
 .loop span:nth-child(even) svg {
   color: var(--aqua);
-}
-.paused .track,
-.ticker:hover .track {
-  animation-play-state: paused;
 }
 @keyframes slide {
   to {
@@ -841,8 +821,7 @@ dialog::backdrop {
 .detail h3 + p {
   margin-top: 10px;
 }
-.pad .primary,
-.review .secondary {
+.pad .primary {
   min-height: 49px;
   padding: 12px 22px;
 }
@@ -922,16 +901,18 @@ textarea:focus,
 input:focus {
   outline: 1px solid #a377ff;
 }
-.review textarea {
-  margin: 20px 0;
+.brief p {
+  overflow-wrap: anywhere;
 }
-.review .actions {
-  gap: 10px;
+.brief [role="alert"] {
+  color: #ffb5b5;
 }
-.review .feedback {
-  font-size: 0.9rem;
-  color: var(--aqua);
-  margin-top: 12px;
+.brief [role="alert"] a {
+  text-decoration: underline;
+}
+.brief button:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 @media (max-width: 1120px) {
   :root {
@@ -1094,10 +1075,6 @@ input:focus {
     margin: 22px auto 18px;
     transform: none;
   }
-  .hero-foot {
-    bottom: 16px;
-    justify-content: flex-end;
-  }
   .scroll {
     display: none;
   }
@@ -1220,10 +1197,6 @@ input:focus {
     width: min(98%, 406px);
     margin: 22px auto 18px;
   }
-  .motion {
-    width: 38px;
-    height: 38px;
-  }
   .loop span {
     font-size: 1.19rem;
   }
@@ -1316,10 +1289,6 @@ input:focus {
   .choose button {
     padding: 7px 11px;
     font-size: 0.88rem;
-  }
-  .review .actions {
-    display: grid;
-    grid-template-columns: 1fr;
   }
   legend small {
     display: block;
