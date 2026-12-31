@@ -314,7 +314,7 @@ nav a[aria-current]:after {
   left: 10px;
 }
 h1 {
-  font-size: clamp(4.8rem, 8.02vw, 8.45rem);
+  font-size: min(6.35vw, 6.68rem);
   font-weight: 690;
   word-spacing: 0.035em;
   letter-spacing: -0.052em;
@@ -388,7 +388,7 @@ h1 span,
   aspect-ratio: 7 / 6;
   position: relative;
   cursor: grab;
-  touch-action: pan-y pinch-zoom;
+  touch-action: pinch-zoom;
   user-select: none;
 }
 .art canvas:active {
@@ -933,7 +933,7 @@ input:focus {
     min-height: clamp(640px, calc(100svh - var(--stripe)), 800px);
   }
   h1 {
-    font-size: 8.36vw;
+    font-size: 6.65vw;
   }
   .split {
     gap: 5%;
@@ -1048,7 +1048,7 @@ input:focus {
     justify-content: center;
   }
   h1 {
-    font-size: min(12vw, 5.7rem);
+    font-size: min(11.7vw, 5.7rem);
     line-height: 1.05;
     margin: 21px 0 19px;
   }
@@ -1174,7 +1174,6 @@ input:focus {
     padding-top: 35px;
   }
   h1 {
-    font-size: clamp(2.75rem, 14.4vw, 5.6rem);
     letter-spacing: -0.05em;
     margin: 20px 0 18px;
   }

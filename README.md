@@ -44,7 +44,7 @@ The two portfolio entries are labelled studio concepts. Replace them with confir
 
 Visitors fill in the project form and click **Send** once. [FormSubmit](https://formsubmit.co/documentation) emails **qbitdigitalsinfo@gmail.com** a table with the visitor’s name, email address, selected services and full message. The subject is **New project enquiry for Qbit Digitals**. Reply goes to the visitor’s email address. The site can stay on static hosting.
 
-Before launch, submit a test brief from the deployed site. Open the activation email in the receiving inbox and confirm the form. Check Spam if needed. Verify that the full test enquiry arrives and that Reply addresses the visitor. [FormSubmit’s FAQ](https://formsubmit.co/help) explains activation and its 30-day submission retention period.
+Before launch, submit a test enquiry from the deployed site. If you see **Delivery pending**, open the latest FormSubmit email in the receiving inbox, verify the form address and click **Activate Form**. Check Spam if needed. FormSubmit forwards pending enquiries after confirmation, so avoid submitting the same test again. Verify that the full enquiry arrives and that Reply addresses the visitor. [FormSubmit’s FAQ](https://formsubmit.co/help) explains activation and its 30-day submission retention period.
 
 To change the public contact settings, copy `.env.example` to `.env.local` and restart development or rebuild the site. Keep credentials out of these fields.
 

@@ -172,9 +172,9 @@ function Hero({ start }: { start: () => void }) {
         <div className="intro">
           <Label>Creative digital agency</Label>
           <h1 id="intro-heading">
-            Small Bits.
+            Engineering
             <br />
-            <span>Big Impact.</span>
+            <span>Brand Growth.</span>
           </h1>
           <p>
             We build websites, shape brands and run digital campaigns that turn

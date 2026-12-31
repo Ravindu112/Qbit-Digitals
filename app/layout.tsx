@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     "A Sri Lankan creative studio designing websites, building brands and running digital campaigns. Explore Qbit Digitals and plan a project.",
   icons: { icon: "/icon.svg" },
   openGraph: {
-    title: "Qbit Digitals — Small Bits. Big Impact.",
+    title: "Qbit Digitals — Engineering Brand Growth.",
     description:
       "Web design, brand identity and digital marketing from Sri Lanka.",
     type: "website",

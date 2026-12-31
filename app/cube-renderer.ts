@@ -91,8 +91,8 @@ function reflection() {
 }
 
 // All 27 blocks share the same orientation. Project the axes and select the
-// camera-facing sides once per frame, keeping the front logo upright.
-function project(yaw: number, pitch: number, roll: number) {
+// camera-facing sides once per frame.
+function project(yaw: number, pitch: number, roll: number, rotation?: DOMMatrix) {
   const c = Math.cos(yaw);
   const s = Math.sin(yaw);
   const p = Math.cos(pitch);
@@ -100,7 +100,8 @@ function project(yaw: number, pitch: number, roll: number) {
   const a = Math.cos(roll);
   const b = Math.sin(roll);
   function axis(x: number, y: number, z: number) {
-    return { x: a * x - b * y, y: b * x + a * y, z };
+    const point = { x: a * x - b * y, y: b * x + a * y, z };
+    return rotation ? rotation.transformPoint(point) : point;
   }
   const x = axis(c, -s * q, -s * p);
   const y = axis(0, p, -q);
@@ -111,7 +112,7 @@ function project(yaw: number, pitch: number, roll: number) {
   const faces = [
     z.z > 0 ? { normal: z, u: x, v: y } : { normal: back, u: left, v: y },
     x.z > 0 ? { normal: x, u: back, v: y } : { normal: left, u: z, v: y },
-    { normal: top, u: x, v: z },
+    top.z > 0 ? { normal: top, u: x, v: z } : { normal: y, u: x, v: back },
   ];
   return { x, y, z, faces };
 }
@@ -163,15 +164,16 @@ export function createCubeRenderer(ctx: CanvasRenderingContext2D) {
     }
   }
 
-  return function draw(time: number, turn: number, tilt: number, spread: number) {
+  return function draw(time: number, rotation: DOMMatrix, spread: number) {
     const { width, height } = ctx.canvas;
     const unit = width / (7 + 0.46 * spread);
     ctx.resetTransform();
     ctx.clearRect(0, 0, width, height);
     const projection = project(
-      -0.64 + turn + 0.2 * Math.sin(time * 0.42),
-      0.47 + tilt * 0.48 + 0.055 * Math.sin(time * 0.64),
-      0.095 + 0.05 * Math.sin(time * 0.37),
+      -0.64 + time * 0.31,
+      0.47 + time * 0.17,
+      0.095 + time * 0.11,
+      rotation,
     );
     const { x, y, z } = projection;
     const midY = height / 2 + unit * 0.07 * Math.sin(time * 0.85);
@@ -211,7 +213,7 @@ export function createCubeRenderer(ctx: CanvasRenderingContext2D) {
       };
       cube(
         center,
-        project(phase + turn, 0.5, phase / 2),
+        project(phase, 0.5, phase / 2, rotation),
         unit * size,
         materials[color][1],
       );
